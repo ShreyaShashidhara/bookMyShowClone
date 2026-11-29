@@ -19,6 +19,11 @@ const mailPass = process.env.GMAIL_APP_PASSWORD;
 export const transporter = mailUser && mailPass
   ? nodemailer.createTransport({
       service: "gmail",
+      // Fail fast instead of hanging for minutes if SMTP is unreachable
+      // (Render's free plan blocks outbound SMTP ports).
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 20000,
       auth: {
         user: mailUser,
         pass: mailPass,

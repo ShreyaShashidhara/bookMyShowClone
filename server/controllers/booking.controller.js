@@ -14,6 +14,30 @@ const getStripeClient = () => {
 };
 
 
+const sendBookingConfirmationEmail = async (userId, booking) => {
+  if (!transporter) {
+    return;
+  }
+
+  try {
+    const user = await User.findById(userId).select("name email");
+    if (!user?.email) {
+      throw new Error("Booking customer email address was not found");
+    }
+
+    await transporter.sendMail({
+      from: `"BookMyShow" <${process.env.GMAIL_USER}>`,
+      to: user.email,
+      subject: "Booking is confirmed",
+      text: `Hello ${user.name}, your booking is confirmed.\n\nBooking ID: ${booking.id}\nSeats: ${booking.seats}\nTransaction ID: ${booking.transactionId}`,
+      html: `<p>Hello,</p><p>Your booking is confirmed.</p><p><strong>Booking ID:</strong> ${booking.id}<br><strong>Seats:</strong> ${booking.seats}<br><strong>Transaction ID:</strong> ${booking.transactionId}</p>`,
+    });
+    console.log(`Confirmation email sent for booking ${booking.id}`);
+  } catch (emailError) {
+    console.error(`Booking ${booking.id} saved, but confirmation email failed:`, emailError.message);
+  }
+};
+
 export const getPaymentClientSecret = async (req, res) => {
   try {
     const stripe = getStripeClient();
@@ -96,29 +120,14 @@ export const createBooking = async (req, res) => {
     });
     await booking.save();
 
-    if (transporter) {
-      try {
-        const user = await User.findById(userId).select("name email");
-        if (!user?.email) {
-          throw new Error("Booking customer email address was not found");
-        }
-
-        await transporter.sendMail({
-          from: `"BookMyShow" <${process.env.GMAIL_USER}>`,
-          to: user.email,
-          subject: "Booking is confirmed",
-          text: `Hello ${user.name}, your booking is confirmed.\n\nBooking ID: ${booking.id}\nSeats: ${booking.seats}\nTransaction ID: ${booking.transactionId}`,
-          html: `<p>Hello,</p><p>Your booking is confirmed.</p><p><strong>Booking ID:</strong> ${booking.id}<br><strong>Seats:</strong> ${booking.seats}<br><strong>Transaction ID:</strong> ${booking.transactionId}</p>`,
-        });
-      } catch (emailError) {
-        console.error("Booking saved, but confirmation email failed:", emailError.message);
-      }
-    }
-
+    // Reply as soon as the booking is saved. The confirmation email is sent
+    // afterwards so a slow or blocked mail server can't hold up the response.
     res.send({
       success: true,
       message: "Booking is confirm",
     });
+
+    sendBookingConfirmationEmail(userId, booking);
 
   } catch (e) {
     if (e.code === 11000 && e.keyPattern?.transactionId) {
