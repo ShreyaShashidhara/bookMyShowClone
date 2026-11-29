@@ -16,8 +16,11 @@ const Home = () => {
     movie.title.toLowerCase().includes(search.toLowerCase())
   );
 
+  const pageCount = Math.ceil(filteredMovies.length / itemsPerPage);
+
   const handlePageClick = (event) => {
     setCurrentPage(event.selected);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const displayMovies = filteredMovies.slice(
@@ -76,12 +79,12 @@ const Home = () => {
         {filteredMovies.length === 0 && movies.length > 0 && (
           <p className="text-center text-gray-500 py-10">No movies match "{search}".</p>
         )}
-        <div className="mt-6 flex justify-center">
+        <nav className={`mt-8 ${pageCount <= 1 ? "hidden" : ""}`} aria-label="Movie pages">
           <ReactPaginate
-            previousLabel={"Previous"}
-            nextLabel={"Next"}
-            breakLabel={"..."}
-            pageCount={Math.ceil(filteredMovies.length / itemsPerPage)}
+            previousLabel={"‹ Previous"}
+            nextLabel={"Next ›"}
+            breakLabel={"…"}
+            pageCount={pageCount}
             marginPagesDisplayed={2}
             pageRangeDisplayed={5}
             onPageChange={handlePageClick}
@@ -93,11 +96,12 @@ const Home = () => {
             previousLinkClassName={"page-link"}
             nextClassName={"page-item"}
             nextLinkClassName={"page-link"}
-            breakClassName={"page-item"}
+            breakClassName={"page-item break"}
             breakLinkClassName={"page-link"}
             activeClassName={"active"}
+            disabledClassName={"disabled"}
           />
-        </div>
+        </nav>
       </div>
     </div>
   );
