@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.75"/></linearGradient>
+</defs>
+<rect width="400" height="600" fill="url(#bg)"/>
+<g fill="#fff" opacity="0.9"><ellipse cx="90" cy="90" rx="60" ry="22"/><ellipse cx="300" cy="140" rx="70" ry="24"/><ellipse cx="160" cy="250" rx="50" ry="18"/></g>
+      <rect x="80" y="280" width="90" height="90" rx="8" fill="#ef4444"/><text x="125" y="345" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="56" fill="#fff">5</text>
+      <rect x="180" y="300" width="70" height="70" rx="8" fill="#facc15"/>
+      <rect x="260" y="270" width="80" height="100" rx="8" fill="#22c55e"/>
+      <polygon points="300,170 312,205 350,205 320,227 331,262 300,240 269,262 280,227 250,205 288,205" fill="#fde047"/>
+<rect width="400" height="600" fill="url(#fade)"/>
+<text x="200" y="470" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-size="54" letter-spacing="2" fill="#fff">TOY STORY 5</text>
+<text x="200" y="570" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" letter-spacing="4" fill="#fef08a">IN CINEMAS · JUN 2026</text>
+</svg>

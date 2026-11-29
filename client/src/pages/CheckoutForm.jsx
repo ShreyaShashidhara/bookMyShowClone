@@ -89,14 +89,20 @@ export default function CheckoutForm({ successUrl }) {
         options={paymentElementOptions}
         onLoadError={(event) => setElementError(event.error.message)}
       />
-      {elementError && <div id="payment-message">{elementError}</div>}
-      <button disabled={isLoading || !stripe || !elements} id="submit">
-        <span id="button-text">
-          {isLoading ? <div className="spinner" id="spinner"></div> : "Pay now"}
-        </span>
+      {elementError && (
+        <div id="payment-message" className="mt-3 text-sm text-red-600" role="alert">{elementError}</div>
+      )}
+      <button
+        disabled={isLoading || !stripe || !elements}
+        id="submit"
+        className="mt-5 w-full bg-rose-500 hover:bg-rose-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold py-3 rounded-lg transition-colors"
+      >
+        <span id="button-text">{isLoading ? "Processing payment…" : "Pay now"}</span>
       </button>
       {/* Show any error or success messages */}
-      {message && <div id="payment-message">{message}</div>}
+      {message && (
+        <div id="payment-message" className="mt-3 text-sm text-gray-700" role="status">{message}</div>
+      )}
     </form>
   );
 }

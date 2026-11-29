@@ -1,7 +1,9 @@
 import Booking from "../model/booking.model.js";
 import User from "../model/user.model.js";
 import Stripe from "stripe";
+import Show from "../model/show.model.js";
 import { getMailProvider, sendEmail } from "../services/mailer.js";
+import { validateSeatSelection } from "../utils/seats.js";
 
 const getStripeClient = () => {
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY || process.env.stripe_secret_key;
@@ -14,6 +16,11 @@ const getStripeClient = () => {
 };
 
 
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char]);
+
 const sendBookingConfirmationEmail = async (userId, booking) => {
   if (!getMailProvider()) {
     return;
@@ -25,11 +32,33 @@ const sendBookingConfirmationEmail = async (userId, booking) => {
       throw new Error("Booking customer email address was not found");
     }
 
+    const show = await Show.findById(booking.show).populate(["movie", "theatre"]);
+    const movie = show?.movie?.title || "your movie";
+    const theatre = show?.theatre ? `${show.theatre.name}, ${show.theatre.location}` : "-";
+    const when = show ? `${new Date(show.date).toDateString()} at ${show.time}` : "-";
+    const seats = booking.seatNumbers?.length
+      ? booking.seatNumbers.join(", ")
+      : `${booking.seats} seat(s)`;
+    const total = show ? `₹${(Number(show.ticketPrice) * booking.seats).toFixed(2)}` : "-";
+
+    const rows = [
+      ["Movie", movie],
+      ["Theatre", theatre],
+      ["Show", when],
+      ["Seats", seats],
+      ["Amount paid", total],
+      ["Booking ID", booking.id],
+    ];
+
     await sendEmail({
       to: user.email,
-      subject: "Booking is confirmed",
-      text: `Hello ${user.name}, your booking is confirmed.\n\nBooking ID: ${booking.id}\nSeats: ${booking.seats}\nTransaction ID: ${booking.transactionId}`,
-      html: `<p>Hello,</p><p>Your booking is confirmed.</p><p><strong>Booking ID:</strong> ${booking.id}<br><strong>Seats:</strong> ${booking.seats}<br><strong>Transaction ID:</strong> ${booking.transactionId}</p>`,
+      subject: `Your tickets for ${movie} are confirmed`,
+      text: `Hello ${user.name},\n\nYour booking is confirmed.\n\n${rows
+        .map(([label, value]) => `${label}: ${value}`)
+        .join("\n")}\n\nEnjoy the show!`,
+      html: `<p>Hello ${escapeHtml(user.name)},</p><p>Your booking is confirmed.</p><table cellpadding="4">${rows
+        .map(([label, value]) => `<tr><td><strong>${escapeHtml(label)}</strong></td><td>${escapeHtml(value)}</td></tr>`)
+        .join("")}</table><p>Enjoy the show!</p>`,
     });
     console.log(`Confirmation email sent for booking ${booking.id}`);
   } catch (emailError) {
@@ -37,29 +66,39 @@ const sendBookingConfirmationEmail = async (userId, booking) => {
   }
 };
 
+// Body: { showId, seatNumbers: ["3B", "4B"] }. The price always comes from the
+// show in the database, never from the request.
 export const getPaymentClientSecret = async (req, res) => {
   try {
     const stripe = getStripeClient();
-    const bookingDetails = req.body;
-    const seats = Number(bookingDetails.seats);
-    const ticketPrice = Number(bookingDetails.price);
-    const amount = Math.round(seats * ticketPrice * 100);
+    const { showId, seatNumbers } = req.body || {};
 
-    if (!Number.isInteger(seats) || seats < 1 || !Number.isFinite(ticketPrice) || ticketPrice <= 0 || amount < 1) {
-      return res.status(400).send({
-        success: false,
-        message: "Seats and ticket price must be valid positive numbers",
-      });
+    const show = await Show.findById(showId);
+    if (!show) {
+      return res.status(404).send({ success: false, message: "Show not found" });
     }
 
-    // Create a PaymentIntent with the order amount and currency
+    const ticketPrice = Number(show.ticketPrice);
+    if (!Number.isFinite(ticketPrice) || ticketPrice <= 0) {
+      return res.status(400).send({ success: false, message: "This show has no valid ticket price" });
+    }
+
+    const { seats, error } = validateSeatSelection(show, seatNumbers);
+    if (error) {
+      return res.status(409).send({ success: false, message: error });
+    }
+
+    const amount = Math.round(seats.length * ticketPrice * 100);
+
     const paymentIntent = await stripe.paymentIntents.create({
       amount,
       currency: "inr",
       payment_method_types: ["card"],
       metadata: {
-        showId: bookingDetails.showId,
-        seats: String(seats),
+        showId: String(show._id),
+        seats: String(seats.length),
+        seatNumbers: seats.join(","),
+        userId: String(req.user?.id || ""),
       },
     });
 
@@ -110,12 +149,49 @@ export const createBooking = async (req, res) => {
       });
     }
 
+    const { metadata } = paymentIntent;
+    if (metadata.userId && metadata.userId !== String(userId)) {
+      return res.status(403).send({
+        success: false,
+        message: "This payment belongs to a different account",
+      });
+    }
+
+    const seatNumbers = metadata.seatNumbers ? metadata.seatNumbers.split(",") : [];
+
+    if (seatNumbers.length > 0) {
+      // Reserve the seats in a single atomic update: it only succeeds if none
+      // of them were booked by someone else since the payment started.
+      const reservation = await Show.updateOne(
+        { _id: metadata.showId, bookedSeats: { $nin: seatNumbers } },
+        { $push: { bookedSeats: { $each: seatNumbers } } }
+      );
+
+      if (reservation.modifiedCount === 0) {
+        // A retry of this same confirmation may have just succeeded.
+        const alreadyBooked = await Booking.findOne({ transactionId: paymentIntent.id });
+        if (alreadyBooked) {
+          return res.status(200).send({
+            success: true,
+            message: "Booking already exists for this transaction",
+          });
+        }
+
+        await stripe.refunds.create({ payment_intent: paymentIntent.id });
+        console.warn(`Seats ${seatNumbers.join(",")} were taken before payment ${paymentIntent.id} confirmed; refunded.`);
+        return res.status(409).send({
+          success: false,
+          message: "Sorry, someone else just booked one of those seats. Your payment has been refunded; please pick different seats.",
+        });
+      }
+    }
+
     const booking = new Booking({
-      ...bookingDetails,
       user: userId,
-      seats: Number(paymentIntent.metadata.seats),
-      show: paymentIntent.metadata.showId,
-      transactionId: bookingDetails.transactionId,
+      seats: Number(metadata.seats) || seatNumbers.length,
+      seatNumbers,
+      show: metadata.showId,
+      transactionId: paymentIntent.id,
     });
     await booking.save();
 

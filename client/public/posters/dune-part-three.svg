@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#7c2d12"/></linearGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.75"/></linearGradient>
+</defs>
+<rect width="400" height="600" fill="url(#bg)"/>
+<circle cx="120" cy="120" r="38" fill="#fff7ed" opacity="0.9"/>
+      <circle cx="175" cy="95" r="18" fill="#fff7ed" opacity="0.75"/>
+      <path d="M0 300 Q120 220 240 290 T400 270 V600 H0Z" fill="#ea580c"/>
+      <path d="M0 350 Q140 290 260 345 T400 330 V600 H0Z" fill="#c2410c"/>
+      <path d="M0 400 Q110 360 220 400 T400 390 V600 H0Z" fill="#9a3412"/>
+      <rect x="268" y="300" width="6" height="22" fill="#1c1917"/><circle cx="271" cy="296" r="4" fill="#1c1917"/>
+<rect width="400" height="600" fill="url(#fade)"/>
+<text x="200" y="470" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-size="54" letter-spacing="2" fill="#fff">DUNE</text><text x="200" y="528" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-size="54" letter-spacing="2" fill="#fff">PART THREE</text>
+<text x="200" y="570" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" letter-spacing="4" fill="#fed7aa">IN CINEMAS · DEC 2026</text>
+</svg>

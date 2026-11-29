@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c4a6e"/><stop offset="1" stop-color="#020617"/></linearGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.75"/></linearGradient>
+</defs>
+<rect width="400" height="600" fill="url(#bg)"/>
+<circle cx="290" cy="140" r="55" fill="#e0f2fe" opacity="0.9"/>
+      <path d="M150 330 L200 150 L200 330 Z" fill="#f8fafc"/>
+      <path d="M205 330 L205 190 L255 330 Z" fill="#cbd5e1"/>
+      <path d="M120 335 L290 335 L265 365 L145 365 Z" fill="#7c2d12"/>
+      <path d="M0 370 Q50 345 100 370 T200 370 T300 370 T400 370 V600 H0Z" fill="#0369a1" opacity="0.9"/>
+      <path d="M0 400 Q50 375 100 400 T200 400 T300 400 T400 400 V600 H0Z" fill="#075985"/>
+<rect width="400" height="600" fill="url(#fade)"/>
+<text x="200" y="470" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-size="54" letter-spacing="2" fill="#fff">THE ODYSSEY</text>
+<text x="200" y="570" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" letter-spacing="4" fill="#bae6fd">IN CINEMAS · JUL 2026</text>
+</svg>

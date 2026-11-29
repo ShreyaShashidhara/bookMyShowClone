@@ -1,9 +1,20 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { apiUrl } from "../config/api";
+import AuthLayout, { authButtonClass, authInputClass, authLabelClass } from "../components/AuthLayout";
+
+const fields = [
+  { key: "name", label: "Name", type: "text", placeholder: "Your name", autoComplete: "name" },
+  { key: "email", label: "Email", type: "email", placeholder: "you@example.com", autoComplete: "email" },
+  { key: "phone", label: "Phone", type: "tel", placeholder: "10-digit mobile number", autoComplete: "tel" },
+  { key: "password", label: "Password", type: "password", placeholder: "3–10 characters", autoComplete: "new-password" },
+  { key: "confirmPassword", label: "Confirm password", type: "password", placeholder: "Type it again", autoComplete: "new-password" },
+];
 
 const SignUp = () => {
   const [userData, setUserData] = useState({});
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const handleFieldChange = (key) => (e) => {
@@ -14,129 +25,76 @@ const SignUp = () => {
     }));
   };
 
+  const passwordsMismatch =
+    Boolean(userData.confirmPassword) && userData.confirmPassword !== userData.password;
+
   const handleRegister = (e) => {
     e.preventDefault();
+    setError("");
+    setIsSubmitting(true);
+    const { confirmPassword, ...payload } = userData;
     fetch(apiUrl("/api/user"), {
       method: "POST",
-      body: JSON.stringify(userData),
+      body: JSON.stringify(payload),
       headers: {
         "Content-Type": "application/json",
       },
     })
-      .then((res) => res.json)
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || "Sign up failed");
+        }
         navigate("/login");
       })
-      .catch((e) => {
-        window.alert(e.message);
-      });
+      .catch((e) => setError(e.message))
+      .finally(() => setIsSubmitting(false));
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-center">Sign Up</h2>
-        <form>
-          <div className="mb-4">
-            <label
-              className="block text-gray-700 text-sm font-bold mb-2"
-              htmlFor="name"
-            >
-              Name
-            </label>
+    <AuthLayout title="Create your account" subtitle="Book movie tickets in seconds">
+      <form onSubmit={handleRegister} noValidate>
+        {fields.map(({ key, label, type, placeholder, autoComplete }) => (
+          <div className="mb-4" key={key}>
+            <label className={authLabelClass} htmlFor={`signup-${key}`}>{label}</label>
             <input
-              type="text"
-              id="name"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              placeholder="Name"
-              onChange={handleFieldChange("name")}
+              type={type}
+              id={`signup-${key}`}
+              autoComplete={autoComplete}
+              className={authInputClass}
+              placeholder={placeholder}
+              onChange={handleFieldChange(key)}
             />
           </div>
-          <div className="mb-4">
-            <label
-              className="block text-gray-700 text-sm font-bold mb-2"
-              htmlFor="email"
-            >
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              placeholder="Email"
-              onChange={handleFieldChange("email")}
-            />
-          </div>
-          <div className="mb-4">
-            <label
-              className="block text-gray-700 text-sm font-bold mb-2"
-              htmlFor="phone"
-            >
-              Phone
-            </label>
-            <input
-              type="tel"
-              id="phone"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              placeholder="Phone"
-              onChange={handleFieldChange("phone")}
-            />
-          </div>
-          <div className="mb-4">
-            <label
-              className="block text-gray-700 text-sm font-bold mb-2"
-              htmlFor="password"
-            >
-              Password
-            </label>
-            <input
-              type="password"
-              id="password"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              placeholder="Password"
-              onChange={handleFieldChange("password")}
-            />
-          </div>
-          <div className="mb-6">
-            <label
-              className="block text-gray-700 text-sm font-bold mb-2"
-              htmlFor="confirm-password"
-            >
-              Confirm Password
-            </label>
-            <input
-              type="password"
-              id="confirm-password"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              placeholder="Confirm Password"
-              onChange={handleFieldChange("confirmPassword")}
-            />
-            {userData.confirmPassword !== userData.password && (
-              <p className="text-red-500">
-                Password and Confirm password don't match
-              </p>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between">
-            <button
-              type="submit"
-              onClick={handleRegister}
-              className="bg-blue-500 hover:bg-blue-700 disabled:bg-slate-500 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-              disabled={
-                !userData.name ||
-                !userData.email ||
-                !userData.phone ||
-                !userData.password ||
-                userData.confirmPassword !== userData.password
-              }
-            >
-              Register
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        ))}
+        {passwordsMismatch && (
+          <p className="-mt-2 mb-4 text-sm text-red-600">Passwords don't match</p>
+        )}
+        {error && (
+          <p className="mb-4 text-sm text-red-600" role="alert">{error}</p>
+        )}
+        <button
+          type="submit"
+          className={authButtonClass}
+          disabled={
+            isSubmitting ||
+            !userData.name ||
+            !userData.email ||
+            !userData.phone ||
+            !userData.password ||
+            userData.confirmPassword !== userData.password
+          }
+        >
+          {isSubmitting ? "Creating account…" : "Sign up"}
+        </button>
+        <p className="mt-5 text-center text-sm text-gray-600">
+          Already have an account?{" "}
+          <Link to="/login" className="font-semibold text-rose-600 hover:text-rose-700">
+            Log in
+          </Link>
+        </p>
+      </form>
+    </AuthLayout>
   );
 };
 

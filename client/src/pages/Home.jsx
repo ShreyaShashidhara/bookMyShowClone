@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { apiUrl } from "../config/api";
 
 
-const itemsPerPage = 9;
+const itemsPerPage = 10;
 
 const Home = () => {
   const [movies, setMovies] = useState([]);
@@ -50,22 +50,32 @@ const Home = () => {
           type="text"
           placeholder="Search for movies"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setCurrentPage(0);
+          }}
           className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mb-6"
         />
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
           {displayMovies.map((movie) => (
-            <Link to={`/movie/${movie._id}`}>
-              <div key={movie._id} className="bg-white rounded-lg shadow-md overflow-hidden">
-              <img src={movie.poster} alt={movie.title} className="w-full h-48 object-cover" />
-              <div className="p-4">
-                <h3 className="text-xl font-semibold mb-2">{movie.title}</h3>
-                <p className="text-gray-600">{movie.language.join(', ')}</p>
+            <Link key={movie._id} to={`/movie/${movie._id}`} className="group">
+              <div className="rounded-xl overflow-hidden shadow-md bg-gray-200 aspect-[2/3]">
+                <img
+                  src={movie.poster}
+                  alt={`${movie.title} poster`}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
               </div>
-            </div>
+              <h3 className="mt-2 font-semibold text-gray-800 leading-snug group-hover:text-rose-600">{movie.title}</h3>
+              <p className="text-sm text-gray-500 truncate">{movie.genre?.join(' / ')}</p>
+              <p className="text-xs text-gray-400 truncate">{movie.language?.join(', ')}</p>
             </Link>
           ))}
         </div>
+        {filteredMovies.length === 0 && movies.length > 0 && (
+          <p className="text-center text-gray-500 py-10">No movies match "{search}".</p>
+        )}
         <div className="mt-6 flex justify-center">
           <ReactPaginate
             previousLabel={"Previous"}
@@ -75,6 +85,7 @@ const Home = () => {
             marginPagesDisplayed={2}
             pageRangeDisplayed={5}
             onPageChange={handlePageClick}
+            forcePage={currentPage}
             containerClassName={"pagination"}
             pageClassName={"page-item"}
             pageLinkClassName={"page-link"}

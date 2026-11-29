@@ -16,6 +16,12 @@ const bookingSchema = new Schema(
       type: Number,
       required: true,
     },
+    // Seat labels such as "3B". Older bookings made before seat selection
+    // existed only have the seat count above.
+    seatNumbers: {
+      type: [String],
+      default: [],
+    },
     show: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "shows",

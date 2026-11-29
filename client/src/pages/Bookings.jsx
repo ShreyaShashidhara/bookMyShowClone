@@ -183,7 +183,19 @@ const Bookings = () => {
                 <td className="py-3 px-4 border-b border-gray-200">{booking.show?.theatre?.name || "-"}</td>
                 <td className="py-3 px-4 border-b border-gray-200">{formatDate(booking.show?.date)}</td>
                 <td className="py-3 px-4 border-b border-gray-200">{booking.show?.time || "-"}</td>
-                <td className="py-3 px-4 border-b border-gray-200">{booking.seats ?? "-"}</td>
+                <td className="py-3 px-4 border-b border-gray-200">
+                  {booking.seatNumbers?.length ? (
+                    <div className="flex flex-wrap gap-1">
+                      {booking.seatNumbers.map((seat) => (
+                        <span key={seat} className="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2 py-0.5 rounded">
+                          {seat}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    booking.seats ?? "-"
+                  )}
+                </td>
                 <td className="py-3 px-4 border-b border-gray-200">
                   {Number.isFinite(Number(booking.show?.ticketPrice)) && Number.isFinite(Number(booking.seats))
                     ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" })
