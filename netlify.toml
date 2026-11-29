@@ -1,0 +1,17 @@
+# Netlify reads this from the repository root.
+[build]
+  base = "client"
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Set REACT_APP_API_URL and REACT_APP_STRIPE_PUBLISHABLE_KEY in the
+  # Netlify UI (Site configuration > Environment variables).
+
+# Send every route to index.html so React Router handles deep links
+# like /movie/123 or /profile/bookings on refresh.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -31,13 +31,28 @@ if (!mailUser || !mailPass) {
 }
 
 const app = express();
-const clientOrigin = process.env.CLIENT_URL || true;
 
-app.set('view engine', 'ejs');
+// CLIENT_URL may hold one origin or a comma-separated list
+// (e.g. "https://your-site.netlify.app,http://localhost:3000").
+// When unset, any origin is allowed (convenient locally, not for production).
+const allowedOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+const clientOrigin = allowedOrigins.length > 0 ? allowedOrigins : true;
+
+if (allowedOrigins.length === 0) {
+  console.warn('CLIENT_URL is not set. CORS allows requests from any origin.');
+}
 
 app.use(cors({ origin: clientOrigin }));
 
 app.use(express.json());
+
+// Health check used by Render to know the service is up
+app.get('/healthz', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
 
 // APIs
 app.use('/api/user', UserRoutes);
