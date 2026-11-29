@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#4c0519"/></linearGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.75"/></linearGradient>
+</defs>
+<rect width="400" height="600" fill="url(#bg)"/>
+<g opacity="0.5"><rect x="20" y="180" width="40" height="240" fill="#1e293b"/><rect x="68" y="210" width="40" height="210" fill="#1e293b"/><rect x="116" y="240" width="40" height="180" fill="#1e293b"/><rect x="164" y="180" width="40" height="240" fill="#1e293b"/><rect x="212" y="210" width="40" height="210" fill="#1e293b"/><rect x="260" y="240" width="40" height="180" fill="#1e293b"/><rect x="308" y="180" width="40" height="240" fill="#1e293b"/><rect x="356" y="210" width="40" height="210" fill="#1e293b"/></g>
+      <polygon points="200,90 225,200 300,170 235,240 320,300 215,270 200,380 185,270 80,300 165,240 100,170 175,200" fill="#facc15"/>
+      <polygon points="200,140 213,210 255,195 222,240 270,280 210,262 200,330 190,262 130,280 178,240 145,195 187,210" fill="#f43f5e"/>
+      <line x1="20" y1="80" x2="120" y2="140" stroke="#22d3ee" stroke-width="3"/><line x1="380" y1="70" x2="280" y2="130" stroke="#22d3ee" stroke-width="3"/>
+<rect width="400" height="600" fill="url(#fade)"/>
+<text x="200" y="470" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-size="51" letter-spacing="2" fill="#fff">STREET FIGHTER</text>
+<text x="200" y="570" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" letter-spacing="4" fill="#f9a8d4">IN CINEMAS · OCT 2026</text>
+</svg>

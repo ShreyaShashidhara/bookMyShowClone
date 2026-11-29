@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#451a03"/><stop offset="1" stop-color="#0c0a09"/></linearGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.75"/></linearGradient>
+</defs>
+<rect width="400" height="600" fill="url(#bg)"/>
+<circle cx="200" cy="210" r="120" fill="#f97316" opacity="0.25"/>
+      <circle cx="200" cy="210" r="100" fill="none" stroke="#f59e0b" stroke-width="10"/>
+      <g fill="#fb923c"><path d="M318 210 q18 -10 30 0" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M309 255 q17 -3 28 11" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M283 293 q13 3 21 21" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M245 319 q7 7 11 28" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M200 328 q0 8 0 30" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M155 319 q-7 7 -11 28" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M117 293 q-13 3 -21 21" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M91 255 q-17 -3 -28 11" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M82 210 q-18 -10 -30 0" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M91 165 q-17 -17 -28 -11" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M117 127 q-13 -23 -21 -21" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M155 101 q-7 -27 -11 -28" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M200 92 q-0 -28 -0 -30" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M245 101 q7 -27 11 -28" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M283 127 q13 -23 21 -21" stroke="#fb923c" stroke-width="4" fill="none"/><path d="M309 165 q17 -17 28 -11" stroke="#fb923c" stroke-width="4" fill="none"/></g>
+      <line x1="120" y1="290" x2="280" y2="130" stroke="#fde68a" stroke-width="5"/>
+      <polygon points="280,130 262,136 274,148" fill="#fde68a"/>
+<rect width="400" height="600" fill="url(#fade)"/>
+<text x="200" y="470" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-size="32" letter-spacing="2" fill="#fff">THE HUNGER GAMES</text><text x="200" y="506" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-size="32" letter-spacing="2" fill="#fff">SUNRISE ON THE REAPING</text>
+<text x="200" y="570" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" letter-spacing="4" fill="#fbbf24">IN CINEMAS · NOV 2026</text>
+</svg>
