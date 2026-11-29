@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { jwtToken } from "../constants/authToken";
+import { apiUrl } from "../config/api";
 
 const MovieDetail = () => {
   const { movieId } = useParams();
   const [movie, setMovie] = useState({});
 
   useEffect(() => {
-    fetch(`http://localhost:5010/api/movie/${movieId}`, {
+    fetch(apiUrl(`/api/movie/${movieId}`), {
       headers: {
         jwttoken: jwtToken,
       },

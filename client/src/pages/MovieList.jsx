@@ -2,6 +2,7 @@ import moment from "moment";
 import React, { useEffect, useState } from "react";
 import Modal from "react-modal";
 import { jwtToken } from '../constants/authToken';
+import { apiUrl } from "../config/api";
 
 const MovieList = () => {
   const [movies, setMovies] = useState([]);
@@ -27,7 +28,7 @@ const MovieList = () => {
 
   const handleAddMovie = (e) => {
     e.preventDefault();
-    fetch("http://localhost:5010/api/movie", {
+    fetch(apiUrl("/api/movie"), {
       method: "POST",
       body: JSON.stringify(newMovie),
       headers: {
@@ -61,7 +62,7 @@ const MovieList = () => {
   };
 
   useEffect(() => {
-    fetch("http://localhost:5010/api/movie", {
+    fetch(apiUrl("/api/movie"), {
       headers: {
         Authorization: `Bearer ${getAuthToken()}`,
       },

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ReactPaginate from 'react-paginate';
 import { jwtToken } from '../constants/authToken';
 import { Link } from 'react-router-dom';
+import { apiUrl } from "../config/api";
 
 
 const itemsPerPage = 9;
@@ -25,7 +26,7 @@ const Home = () => {
   );
 
   useEffect(() => {
-    fetch("http://localhost:5010/api/movie", {
+    fetch(apiUrl("/api/movie"), {
       headers: {
         Authorization: `Bearer ${localStorage.getItem('token') || jwtToken}`
       },

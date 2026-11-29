@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { jwtToken } from '../constants/authToken';
+import { apiUrl } from "../config/api";
 
 const theatreAndShowsMapper = (data) => {
   const obj = data.reduce((acc, show) => {
@@ -24,7 +25,7 @@ const Theatres = () => {
   const { movieId } = useParams();
 
   useEffect(() => {
-    fetch(`http://localhost:5010/api/show?movie=${movieId}`, {
+    fetch(apiUrl(`/api/show?movie=${movieId}`), {
       headers: {
         jwttoken: jwtToken
       },

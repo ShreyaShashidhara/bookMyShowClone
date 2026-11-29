@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
+import { API_BASE_URL } from "../config/api";
 
 const Chat = () => {
     const [messages, setMessages] = useState([]);
@@ -7,7 +8,7 @@ const Chat = () => {
     const socketRef = useRef(null);
 
     useEffect(() => {
-        socketRef.current = io("http://localhost:5010");
+        socketRef.current = io(API_BASE_URL);
 
         socketRef.current.on('message', (msg) => {
             console.log(msg);

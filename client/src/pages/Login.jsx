@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiUrl } from "../config/api";
 
 const Login = () => {
   const [userData, setUserData] = useState({});
@@ -15,7 +16,7 @@ const Login = () => {
 
   const handleLogin = (e) => {
     e.preventDefault();
-    fetch("http://localhost:5010/api/user/login", {
+    fetch(apiUrl("/api/user/login"), {
       method: "POST",
       body: JSON.stringify(userData),
       headers: {

@@ -5,6 +5,7 @@ import { stripePromise } from "../stripe";
 import { Elements } from "@stripe/react-stripe-js";
 
 import CheckoutForm from "./CheckoutForm";
+import { apiUrl } from "../config/api";
 
 const ShowPage = () => {
   const { showId } = useParams();
@@ -48,7 +49,7 @@ const ShowPage = () => {
     setPaymentError("");
     setIsStartingPayment(true);
 
-    fetch("http://localhost:5010/api/booking/get-payment-secret", {
+    fetch(apiUrl("/api/booking/get-payment-secret"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -84,7 +85,7 @@ const ShowPage = () => {
   };
 
   useEffect(() => {
-    fetch(`http://localhost:5010/api/show/${showId}`, {
+    fetch(apiUrl(`/api/show/${showId}`), {
       headers: {
         ...getAuthHeaders(),
       },

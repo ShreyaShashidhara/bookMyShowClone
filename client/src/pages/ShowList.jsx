@@ -3,6 +3,7 @@ import Modal from 'react-modal';
 import { useLocation, useParams } from 'react-router-dom';
 import { jwtToken } from '../constants/authToken';
 import moment from "moment";
+import { apiUrl } from "../config/api";
 
 
 const ShowsList = () => {
@@ -30,7 +31,7 @@ const ShowsList = () => {
 
   const handleAddShow = (e) => {
     e.preventDefault();
-    fetch("http://localhost:5010/api/show", {
+    fetch(apiUrl("/api/show"), {
       method: "POST",
       body: JSON.stringify(newShow),
       headers: {
@@ -64,7 +65,7 @@ const ShowsList = () => {
   };
 
   useEffect(() => {
-    fetch(`http://localhost:5010/api/show?theatre=${theatreId}`, {
+    fetch(apiUrl(`/api/show?theatre=${theatreId}`), {
       headers: {
         Authorization: `Bearer ${getAuthToken()}`,
       },
@@ -72,7 +73,7 @@ const ShowsList = () => {
       .then((res) => res.json())
       .then((data) => setShows(data));
 
-    fetch("http://localhost:5010/api/movie", {
+    fetch(apiUrl("/api/movie"), {
         headers: {
             Authorization: `Bearer ${getAuthToken()}`,
         },

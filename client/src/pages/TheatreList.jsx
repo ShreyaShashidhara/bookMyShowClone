@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Modal from 'react-modal';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { jwtToken } from '../constants/authToken';
+import { apiUrl } from "../config/api";
 
 const TheatreList = () => {
   const [theatres, setTheatres] = useState([]);
@@ -24,7 +25,7 @@ const TheatreList = () => {
 
   const handleAddTheatre = (e) => {
     e.preventDefault();
-    fetch("http://localhost:5010/api/theatre", {
+    fetch(apiUrl("/api/theatre"), {
       method: "POST",
       body: JSON.stringify(newTheatre),
       headers: {
@@ -55,7 +56,7 @@ const TheatreList = () => {
   };
 
   useEffect(() => {
-    fetch("http://localhost:5010/api/theatre", {
+    fetch(apiUrl("/api/theatre"), {
       headers: {
         Authorization: `Bearer ${getAuthToken()}`,
       },

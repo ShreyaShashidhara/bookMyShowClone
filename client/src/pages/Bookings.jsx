@@ -1,6 +1,7 @@
 import React, {useEffect,useRef,useState} from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { jwtToken } from '../constants/authToken';
+import { apiUrl } from "../config/api";
 
 const bookingRequests = new Map();
 const confirmationRequests = new Map();
@@ -8,7 +9,7 @@ const confirmationRequests = new Map();
 const fetchBookings = (token) => {
   if (!bookingRequests.has(token)) {
     let request;
-    request = fetch("http://localhost:5010/api/booking", {
+    request = fetch(apiUrl("/api/booking"), {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -32,7 +33,7 @@ const fetchBookings = (token) => {
 
 const confirmPaymentAndFetchBookings = (transactionId, token) => {
   if (!confirmationRequests.has(transactionId)) {
-    const request = fetch("http://localhost:5010/api/booking/confirm", {
+    const request = fetch(apiUrl("/api/booking/confirm"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
