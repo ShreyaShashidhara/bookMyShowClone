@@ -3,6 +3,7 @@ import ReactPaginate from 'react-paginate';
 import { jwtToken } from '../constants/authToken';
 import { Link } from 'react-router-dom';
 import { apiUrl } from "../config/api";
+import { isLoggedIn } from "../utils/auth";
 
 
 const itemsPerPage = 10;
@@ -49,6 +50,21 @@ const Home = () => {
     <div className="min-h-screen p-4 bg-gray-100">
       <div className="max-w-7xl mx-auto bg-white p-8 rounded-lg shadow-lg">
         <h2 className="text-2xl font-bold mb-6">Movies</h2>
+        {!isLoggedIn() && (
+          <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl bg-rose-50 border border-rose-200 px-5 py-3 text-left">
+            <p className="text-rose-800 text-sm">
+              Browse what's playing, then <strong>log in</strong> to see showtimes and book seats.
+            </p>
+            <div className="flex gap-2 flex-shrink-0">
+              <Link to="/login" className="px-4 py-1.5 rounded-full text-sm font-semibold bg-rose-500 text-white hover:bg-rose-600">
+                Log in
+              </Link>
+              <Link to="/signup" className="px-4 py-1.5 rounded-full text-sm font-semibold border border-rose-300 text-rose-700 hover:bg-rose-100">
+                Sign up
+              </Link>
+            </div>
+          </div>
+        )}
         <input
           type="text"
           placeholder="Search for movies"

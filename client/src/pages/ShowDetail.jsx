@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Elements } from "@stripe/react-stripe-js";
-import { jwtToken } from "../constants/authToken";
+import { clearToken, getToken } from "../utils/auth";
 import { stripePromise } from "../stripe";
 import CheckoutForm from "./CheckoutForm";
 import SeatMap, { SeatLegend } from "../components/SeatMap";
@@ -16,7 +16,6 @@ const formatShowDate = (date) =>
     ? new Date(date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
     : "";
 
-const getToken = () => localStorage.getItem("token") || jwtToken;
 
 const ShowPage = () => {
   const { showId } = useParams();
@@ -30,8 +29,8 @@ const ShowPage = () => {
   const [isStartingPayment, setIsStartingPayment] = useState(false);
 
   const handleUnauthorized = useCallback(() => {
-    localStorage.removeItem("token");
-    navigate("/login", { state: { from: window.location.pathname } });
+    clearToken();
+    navigate("/login", { state: { from: window.location.pathname, reason: "auth-required" } });
   }, [navigate]);
 
   const loadShow = useCallback(() => {

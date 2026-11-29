@@ -13,6 +13,7 @@ import TheatreList from './pages/TheatreList';
 import ShowsList from './pages/ShowList';
 import Bookings from './pages/Bookings';
 import Chat from './pages/Chat';
+import RequireAuth from './components/RequireAuth';
 
 function App() {
   return (
@@ -20,23 +21,28 @@ function App() {
       <Navbar />
       <div className="App">
         <Routes>
+          {/* Public: anyone can browse the movie list, log in or sign up */}
           <Route path="/" element={<Home />} />
           <Route path="/movies" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
-          <Route path="/movie/:movieId" element={<MovieDetail />} />
-          <Route path="/movie/:movieId/theatres" element={<Theatres />} />
-          <Route path="/movie/:movieId/theatres/:theatreId/shows/:showId" element={<ShowPage />} />
 
-          <Route path="/admin/movies" element={<MovieList />} />
-          <Route path="/admin/theatres" element={<TheatreList />} />
-          <Route path="/admin/theatres/:theatreId/shows" element={<ShowsList />} />
+          {/* Everything past the movie list needs a logged-in user */}
+          <Route element={<RequireAuth />}>
+            <Route path="/movie/:movieId" element={<MovieDetail />} />
+            <Route path="/movie/:movieId/theatres" element={<Theatres />} />
+            <Route path="/movie/:movieId/theatres/:theatreId/shows/:showId" element={<ShowPage />} />
 
-          <Route path="/owner/theatres" element={<TheatreList />} />
-          <Route path="/owner/theatres/:theatreId/shows" element={<ShowsList />} />
+            <Route path="/admin/movies" element={<MovieList />} />
+            <Route path="/admin/theatres" element={<TheatreList />} />
+            <Route path="/admin/theatres/:theatreId/shows" element={<ShowsList />} />
 
-          <Route path="/profile/bookings" element={<Bookings />} />
-          <Route path="/chat" element={<Chat />}></Route>
+            <Route path="/owner/theatres" element={<TheatreList />} />
+            <Route path="/owner/theatres/:theatreId/shows" element={<ShowsList />} />
+
+            <Route path="/profile/bookings" element={<Bookings />} />
+            <Route path="/chat" element={<Chat />}></Route>
+          </Route>
         </Routes>
       </div>
     </Router>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import logoMark from '../assets/logo-mark.svg';
+import { clearToken, isLoggedIn } from '../utils/auth';
 
 export const APP_NAME = 'CineBook';
 
@@ -13,11 +14,11 @@ const Navbar = () => {
   const navigate = useNavigate();
   // Re-render on navigation so the login state below stays current.
   useLocation();
-  const isLoggedIn = Boolean(localStorage.getItem('token'));
+  const loggedIn = isLoggedIn();
 
   const logout = () => {
-    localStorage.removeItem('token');
-    navigate('/login');
+    clearToken();
+    navigate('/');
   };
 
   return (
@@ -31,10 +32,10 @@ const Navbar = () => {
         </Link>
         <div className="flex flex-wrap items-center gap-1">
           <NavLink to="/" end className={navLinkClass}>Movies</NavLink>
-          {isLoggedIn && <NavLink to="/profile/bookings" className={navLinkClass}>My Bookings</NavLink>}
+          {loggedIn && <NavLink to="/profile/bookings" className={navLinkClass}>My Bookings</NavLink>}
           <NavLink to="/admin/movies" className={navLinkClass}>Admin</NavLink>
           <NavLink to="/owner/theatres" className={navLinkClass}>Owner</NavLink>
-          {isLoggedIn ? (
+          {loggedIn ? (
             <button
               type="button"
               onClick={logout}

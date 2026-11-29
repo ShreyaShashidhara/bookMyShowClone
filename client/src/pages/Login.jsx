@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { apiUrl } from "../config/api";
 import AuthLayout, { authButtonClass, authInputClass, authLabelClass } from '../components/AuthLayout';
+import { saveToken } from '../utils/auth';
 
 const Login = () => {
   const [userData, setUserData] = useState({});
@@ -37,9 +38,9 @@ const Login = () => {
         return data;
       })
       .then((res) => {
-        window.localStorage.setItem('token', res.token);
-        // Go back to the page that asked for a login (e.g. a show), if any.
-        navigate(location.state?.from || "/");
+        saveToken(res.token);
+        // Go back to the page that asked for a login (e.g. a movie), if any.
+        navigate(location.state?.from || "/", { replace: true });
       })
       .catch((e) => setError(e.message))
       .finally(() => setIsSubmitting(false));
@@ -48,6 +49,11 @@ const Login = () => {
   return (
     <AuthLayout title="Welcome back" subtitle="Log in to book your seats">
       <form onSubmit={handleLogin} noValidate>
+        {location.state?.reason === 'auth-required' && (
+          <div className="mb-5 rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700" role="status">
+            Please log in to see showtimes and book tickets. We'll take you right back.
+          </div>
+        )}
         <div className="mb-4">
           <label className={authLabelClass} htmlFor="email1">Email</label>
           <input
