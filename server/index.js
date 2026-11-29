@@ -7,33 +7,18 @@ import BookingRoutes from './routes/booking.route.js';
 import ShowRoutes from './routes/show.route.js';
 import connectToDB from './database/mongoDb.js';
 import cors from 'cors';
-import nodemailer from 'nodemailer';
 import http from 'http';
 import { Server } from 'socket.io';
+import { getMailProvider } from './services/mailer.js';
 
 dotenv.config({ path: './config/.env' });
 
-const mailUser = process.env.GMAIL_USER;
-const mailPass = process.env.GMAIL_APP_PASSWORD;
-
-export const transporter = mailUser && mailPass
-  ? nodemailer.createTransport({
-      service: "gmail",
-      // Fail fast instead of hanging for minutes if SMTP is unreachable
-      // (Render's free plan blocks outbound SMTP ports).
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 20000,
-      auth: {
-        user: mailUser,
-        pass: mailPass,
-      },
-    })
-  : null;
-
-if (!mailUser || !mailPass) {
-  console.warn('Gmail credentials not configured. Email sending is disabled.');
-}
+const mailProvider = getMailProvider();
+console.log(
+  mailProvider
+    ? `Booking confirmation emails will be sent with ${mailProvider}.`
+    : 'No email provider configured (BREVO_API_KEY or GMAIL_USER/GMAIL_APP_PASSWORD). Email sending is disabled.'
+);
 
 const app = express();
 

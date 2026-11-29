@@ -20,6 +20,14 @@ services:
         sync: false
       - key: STRIPE_SECRET_KEY
         sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM_EMAIL
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: BookMyShow
+      - key: MAIL_REPLY_TO
+        sync: false
       - key: GMAIL_USER
         sync: false
       - key: GMAIL_APP_PASSWORD

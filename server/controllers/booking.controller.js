@@ -1,7 +1,7 @@
 import Booking from "../model/booking.model.js";
 import User from "../model/user.model.js";
 import Stripe from "stripe";
-import {transporter} from "../index.js";
+import { getMailProvider, sendEmail } from "../services/mailer.js";
 
 const getStripeClient = () => {
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY || process.env.stripe_secret_key;
@@ -15,7 +15,7 @@ const getStripeClient = () => {
 
 
 const sendBookingConfirmationEmail = async (userId, booking) => {
-  if (!transporter) {
+  if (!getMailProvider()) {
     return;
   }
 
@@ -25,8 +25,7 @@ const sendBookingConfirmationEmail = async (userId, booking) => {
       throw new Error("Booking customer email address was not found");
     }
 
-    await transporter.sendMail({
-      from: `"BookMyShow" <${process.env.GMAIL_USER}>`,
+    await sendEmail({
       to: user.email,
       subject: "Booking is confirmed",
       text: `Hello ${user.name}, your booking is confirmed.\n\nBooking ID: ${booking.id}\nSeats: ${booking.seats}\nTransaction ID: ${booking.transactionId}`,
