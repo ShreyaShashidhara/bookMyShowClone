@@ -33,6 +33,11 @@ const userSchema = new Schema({
 
 userSchema.pre('save', async function () {
     const user = this;
+    // Only hash when the password was set or changed; otherwise saving a user
+    // for any other edit would re-hash the existing hash.
+    if (!user.isModified('password')) {
+        return;
+    }
     const salt = await bcrypt.genSaltSync(10);
     const hashedPassword = await bcrypt.hash(user.password, salt);
     user.password = hashedPassword;

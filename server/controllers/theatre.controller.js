@@ -51,15 +51,47 @@ export const getAllTheatre = async (req, res) => {
 
 // update theatre
 
+// Owners may edit their theatre's details; activating a theatre or moving it
+// to another owner is reserved for admins.
+const OWNER_EDITABLE_FIELDS = ["name", "location", "phone", "email"];
+const ADMIN_EDITABLE_FIELDS = [...OWNER_EDITABLE_FIELDS, "isActive", "owner"];
+
+// Loads the theatre and checks the caller owns it or is an admin.
+// Sends the error response itself and returns null when access is denied.
+const findManageableTheatre = async (req, res) => {
+  const theatre = await Theatre.findById(req.params.theatreId);
+  if (!theatre) {
+    res.status(404).send({ success: false, message: "Theatre not found" });
+    return null;
+  }
+  const isOwner = theatre.owner?.toString() === String(req.user?.id);
+  if (!isOwner && req.user?.isAdmin !== true) {
+    res.status(403).send({
+      success: false,
+      message: "Only the theatre's owner or an admin can change it",
+    });
+    return null;
+  }
+  return theatre;
+};
+
 export const updateTheatre = async (req, res) => {
   try {
-    const updatedTheatreDetails = await Theatre.updateOne(
-      { _id: req.params.theatreId },
-      { $set: req.body }
-    );
-    res.send(updatedTheatreDetails);
+    const theatre = await findManageableTheatre(req, res);
+    if (!theatre) {
+      return;
+    }
+    const allowedFields = req.user.isAdmin ? ADMIN_EDITABLE_FIELDS : OWNER_EDITABLE_FIELDS;
+    for (const field of allowedFields) {
+      if (req.body?.[field] !== undefined) {
+        theatre[field] = req.body[field];
+      }
+    }
+    const updatedTheatre = await theatre.save();
+    res.send(updatedTheatre);
   } catch (e) {
-    res.status(500).send({
+    const statusCode = e.name === "ValidationError" || e.name === "CastError" ? 400 : 500;
+    res.status(statusCode).send({
       success: false,
       message: e.message,
     });
@@ -70,12 +102,17 @@ export const updateTheatre = async (req, res) => {
 
 export const deleteTheatre = async (req, res) => {
   try {
-    await Theatre.findByIdAndDelete(req.params.theatreId);
+    const theatre = await findManageableTheatre(req, res);
+    if (!theatre) {
+      return;
+    }
+    await theatre.deleteOne();
     res.send({
         success: true,
     });
   } catch (e) {
-    res.status(500).send({
+    const statusCode = e.name === "CastError" ? 400 : 500;
+    res.status(statusCode).send({
       success: false,
       message: e.message,
     });

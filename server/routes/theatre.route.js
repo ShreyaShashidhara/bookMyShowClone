@@ -15,9 +15,9 @@ router.get('/:theatreId', getTheatreById);
 router.get('/', getAllTheatre);
 
 //update theatre
-router.put('/:theatreId', updateTheatre);
+router.put('/:theatreId', authMiddleware, updateTheatre);
 
 //delete theatre
-router.delete('/:theatreId', deleteTheatre);
+router.delete('/:theatreId', authMiddleware, deleteTheatre);
 
 export default router;

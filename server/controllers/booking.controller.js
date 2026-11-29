@@ -146,8 +146,10 @@ export const createBooking = async (req, res) => {
 
 export const getBookingDetail = async (req, res) => {
   try {
-    const bookingDetail = await Booking.find()
-      .populate("user")
+    // Customers see only their own bookings; admins see everyone's.
+    const filter = req.user?.isAdmin === true ? {} : { user: req.user?.id };
+    const bookingDetail = await Booking.find(filter)
+      .populate("user", "name email")
       .populate({
         path: "show",
         model: "shows",
