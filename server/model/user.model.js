@@ -27,6 +27,12 @@ const userSchema = new Schema({
         type: Boolean,
         required: true,
         default: false
+    },
+    // Theatre owners (partners) can add theatres and manage their shows.
+    // Granted by an admin; members who only book tickets have neither flag.
+    isOwner: {
+        type: Boolean,
+        default: false
     }
 }
 , { timestamps: true });

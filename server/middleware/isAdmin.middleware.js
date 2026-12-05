@@ -1,12 +1,6 @@
-const isAdminMiddleware = (req, res, next) => {
-  if (req.user?.isAdmin === true) {
-    return next();
-  } else {
-    res.status(403).send({
-      success: false,
-      message: 'Access denied. Admins only.',
-    });
-  }
-};
+import requireRole from './requireRole.middleware.js';
 
-export default isAdminMiddleware ;
+// Admins only (roles come from the database via authMiddleware).
+const isAdminMiddleware = requireRole('admin');
+
+export default isAdminMiddleware;

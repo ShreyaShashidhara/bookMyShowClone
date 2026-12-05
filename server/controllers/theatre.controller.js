@@ -3,8 +3,10 @@ import Theatre from '../model/theatre.model.js';
 // add theatre
 export const addTheatre = async (req, res) => {
   try {
-    const newTheatre = new Theatre(req.body);
-    newTheatre.owner = req.user.userId;
+    // The caller owns the new theatre; it stays inactive until an admin approves it.
+    const { isActive, owner, ...details } = req.body ?? {};
+    const newTheatre = new Theatre(details);
+    newTheatre.owner = req.user.id;
     const theatreDetails = await newTheatre.save();
     res.status(201).send({
       success: true,

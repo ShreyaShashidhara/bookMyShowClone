@@ -14,6 +14,7 @@ import ShowsList from './pages/ShowList';
 import Bookings from './pages/Bookings';
 import Chat from './pages/Chat';
 import RequireAuth from './components/RequireAuth';
+import RequireRole from './components/RequireRole';
 
 function App() {
   return (
@@ -33,12 +34,18 @@ function App() {
             <Route path="/movie/:movieId/theatres" element={<Theatres />} />
             <Route path="/movie/:movieId/theatres/:theatreId/shows/:showId" element={<ShowPage />} />
 
-            <Route path="/admin/movies" element={<MovieList />} />
-            <Route path="/admin/theatres" element={<TheatreList />} />
-            <Route path="/admin/theatres/:theatreId/shows" element={<ShowsList />} />
+            {/* Admins only */}
+            <Route element={<RequireRole roles={['admin']} />}>
+              <Route path="/admin/movies" element={<MovieList />} />
+              <Route path="/admin/theatres" element={<TheatreList />} />
+              <Route path="/admin/theatres/:theatreId/shows" element={<ShowsList />} />
+            </Route>
 
-            <Route path="/owner/theatres" element={<TheatreList />} />
-            <Route path="/owner/theatres/:theatreId/shows" element={<ShowsList />} />
+            {/* Theatre owners and admins */}
+            <Route element={<RequireRole roles={['admin', 'owner']} />}>
+              <Route path="/owner/theatres" element={<TheatreList />} />
+              <Route path="/owner/theatres/:theatreId/shows" element={<ShowsList />} />
+            </Route>
 
             <Route path="/profile/bookings" element={<Bookings />} />
             <Route path="/chat" element={<Chat />}></Route>

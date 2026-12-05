@@ -4,6 +4,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import { jwtToken } from '../constants/authToken';
 import moment from "moment";
 import { apiUrl } from "../config/api";
+import { getCurrentUser } from "../utils/auth";
 
 
 const ShowsList = () => {
@@ -23,6 +24,13 @@ const ShowsList = () => {
 
   const location = useLocation();
   const getAuthToken = () => localStorage.getItem('token') || jwtToken;
+
+  // Add/Edit/Delete only for this theatre's owner or an admin (the API enforces the same).
+  const [theatreOwner, setTheatreOwner] = useState(null);
+  const currentUser = getCurrentUser();
+  const canManage =
+    location.pathname.startsWith('/owner') &&
+    (currentUser?.isAdmin === true || (theatreOwner && String(theatreOwner) === String(currentUser?.id)));
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -65,6 +73,11 @@ const ShowsList = () => {
   };
 
   useEffect(() => {
+    fetch(apiUrl(`/api/theatre/${theatreId}`))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((theatre) => setTheatreOwner(theatre?.owner ?? null))
+      .catch(() => setTheatreOwner(null));
+
     fetch(apiUrl(`/api/show?theatre=${theatreId}`), {
       headers: {
         Authorization: `Bearer ${getAuthToken()}`,
@@ -93,7 +106,7 @@ const ShowsList = () => {
             placeholder="Search by show"
             className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline max-w-sm"
           />
-          {location.pathname.startsWith('/owner') && (
+          {canManage && (
             <button
                 onClick={() => setModalIsOpen(true)}
                 className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
@@ -111,7 +124,7 @@ const ShowsList = () => {
               <th className="py-2 px-4 border-b border-gray-200">Time</th>
               <th className="py-2 px-4 border-b border-gray-200">Total Seats</th>
               <th className="py-2 px-4 border-b border-gray-200">Price</th>
-              {location.pathname.startsWith('/owner') && (
+              {canManage && (
                 <th className="py-2 px-4 border-b border-gray-200">Actions</th>
               )}
             </tr>
@@ -125,7 +138,7 @@ const ShowsList = () => {
                 <td className="py-2 px-4 border-b border-gray-200">{show.time}</td>
                 <td className="py-2 px-4 border-b border-gray-200">{show.totalSeats}</td>
                 <td className="py-2 px-4 border-b border-gray-200">{show.ticketPrice}</td>
-                {location.pathname.startsWith('/owner') && (
+                {canManage && (
                   <td className="py-2 px-4 border-b border-gray-200 flex space-x-2">
                     <button
                       className="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"

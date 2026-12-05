@@ -2,7 +2,7 @@ import User from "../model/user.model.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
-// Fields a user may set on their own account. isAdmin is deliberately absent.
+// Fields a user may set on their own account. isAdmin and isOwner are deliberately absent.
 const SELF_EDITABLE_FIELDS = ["name", "email", "phone", "password"];
 
 const pick = (source, keys) =>
@@ -35,7 +35,7 @@ export const getUserDetail = async (req, res) => {
 export const createUser = async (req, res) => {
   try {
     const userData = pick(req.body, SELF_EDITABLE_FIELDS);
-    const newUser = await User.create({ ...userData, isAdmin: false });
+    const newUser = await User.create({ ...userData, isAdmin: false, isOwner: false });
     res.status(200).send(toPublicUser(newUser));
   } catch (e) {
     console.error("Failed to create user:", e.message);
@@ -61,7 +61,7 @@ export const updateUser = async (req, res) => {
     }
 
     const allowedFields = req.user.isAdmin
-      ? [...SELF_EDITABLE_FIELDS, "isAdmin"]
+      ? [...SELF_EDITABLE_FIELDS, "isAdmin", "isOwner"]
       : SELF_EDITABLE_FIELDS;
     user.set(pick(req.body, allowedFields));
     // save() (unlike updateOne) runs validation and the password-hashing hook
@@ -111,7 +111,7 @@ export const login = async (req, res) => {
   }
 
   const jwtToken = jwt.sign(
-    { userId: user._id, email: user.email, isAdmin: user.isAdmin },
+    { userId: user._id, email: user.email, isAdmin: user.isAdmin, isOwner: user.isOwner === true },
     process.env.JWT_SECRET,
     { expiresIn: "1d" }
   );

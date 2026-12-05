@@ -32,3 +32,25 @@ export const isLoggedIn = () => Boolean(getToken());
 export const saveToken = (token) => localStorage.setItem(TOKEN_KEY, token);
 
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+
+// Roles from the stored token, for showing or hiding pages and buttons only.
+// The server checks roles against the database on every request, so this
+// can never grant access; a newly granted role shows after logging in again.
+export const getCurrentUser = () => {
+  const token = getToken();
+  const payload = token ? decodePayload(token) : null;
+  if (!payload) return null;
+  return {
+    id: payload.userId || payload._id || payload.id,
+    email: payload.email,
+    isAdmin: payload.isAdmin === true,
+    isOwner: payload.isOwner === true,
+  };
+};
+
+// 'admin' or 'owner'
+export const hasRole = (...roles) => {
+  const user = getCurrentUser();
+  if (!user) return false;
+  return (roles.includes('admin') && user.isAdmin) || (roles.includes('owner') && user.isOwner);
+};

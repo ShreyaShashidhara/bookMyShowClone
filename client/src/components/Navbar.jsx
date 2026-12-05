@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import logoMark from '../assets/logo-mark.svg';
-import { clearToken, isLoggedIn } from '../utils/auth';
+import { clearToken, hasRole, isLoggedIn } from '../utils/auth';
 
 export const APP_NAME = 'CineBook';
 
@@ -33,8 +33,8 @@ const Navbar = () => {
         <div className="flex flex-wrap items-center gap-1">
           <NavLink to="/" end className={navLinkClass}>Movies</NavLink>
           {loggedIn && <NavLink to="/profile/bookings" className={navLinkClass}>My Bookings</NavLink>}
-          <NavLink to="/admin/movies" className={navLinkClass}>Admin</NavLink>
-          <NavLink to="/owner/theatres" className={navLinkClass}>Owner</NavLink>
+          {hasRole('admin') && <NavLink to="/admin/movies" className={navLinkClass}>Admin</NavLink>}
+          {hasRole('admin', 'owner') && <NavLink to="/owner/theatres" className={navLinkClass}>Owner</NavLink>}
           {loggedIn ? (
             <button
               type="button"

@@ -3,6 +3,7 @@ import Modal from 'react-modal';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { jwtToken } from '../constants/authToken';
 import { apiUrl } from "../config/api";
+import { getCurrentUser } from '../utils/auth';
 
 const TheatreList = () => {
   const [theatres, setTheatres] = useState([]);
@@ -17,6 +18,14 @@ const TheatreList = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const getAuthToken = () => localStorage.getItem('token') || jwtToken;
+
+  const currentUser = getCurrentUser();
+  const isAdmin = currentUser?.isAdmin === true;
+  const isOwnerView = location.pathname.startsWith('/owner');
+  // On the owner page, owners see only their own theatres; admins see all.
+  const ownerFilter = isOwnerView && !isAdmin && currentUser?.id ? currentUser.id : '';
+  const ownsTheatre = (theatre) => isAdmin || String(theatre.owner) === String(currentUser?.id);
+  const showsPath = (theatreId) => `${isOwnerView ? '/owner' : '/admin'}/theatres/${theatreId}/shows`;
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -56,7 +65,8 @@ const TheatreList = () => {
   };
 
   useEffect(() => {
-    fetch(apiUrl("/api/theatre"), {
+    const query = ownerFilter ? `?ownerId=${encodeURIComponent(ownerFilter)}` : '';
+    fetch(apiUrl(`/api/theatre${query}`), {
       headers: {
         Authorization: `Bearer ${getAuthToken()}`,
       },
@@ -68,8 +78,10 @@ const TheatreList = () => {
         }
         return data;
       })
-      .then((data) => setTheatres(data));
-  }, []);
+      .then((data) => setTheatres(data))
+      .catch((e) => window.alert(e.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownerFilter]);
 
   return (
     <div className="min-h-screen p-4 bg-gray-100">
@@ -82,7 +94,7 @@ const TheatreList = () => {
             className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline max-w-sm"
           />
           {
-            location.pathname === '/owner/theatres' && (
+            isOwnerView && (
                 <button
                     onClick={() => setModalIsOpen(true)}
                     className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
@@ -112,15 +124,15 @@ const TheatreList = () => {
                 <td className="py-2 px-4 border-b border-gray-200">{theatre.email}</td>
                 <td className="py-2 px-4 border-b border-gray-200">
                   <button
-                    onClick={() => navigate(`/owner/theatres/${theatre._id}/shows`)}
+                    onClick={() => navigate(showsPath(theatre._id))}
                     className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
                   >
                     Shows
                   </button>
                 </td>
                 <td className="py-2 px-4 border-b border-gray-200">
-                  {location.pathname === '/owner/theatres' ? (
-                    <>
+                  {isOwnerView ? (
+                    ownsTheatre(theatre) && <>
                       <button
                         className="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline mr-2"
                       >
